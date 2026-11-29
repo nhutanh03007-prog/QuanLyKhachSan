@@ -12,16 +12,21 @@ public class PhongThuong extends Phong {
     private boolean coDieuHoa;
 
     public PhongThuong() {
-        super("", "", GIA_MAC_DINH, null);
+        super("", "", GIA_MAC_DINH, 1, TinhTrangPhong.TRONG);
         this.soGiuong = 1;
         this.coDieuHoa = false;
     }
 
     public PhongThuong(String maPhong, String tenPhong, BigDecimal giaPhong,
-                       TinhTrangPhong tinhTrang, int soGiuong, boolean coDieuHoa) {
-        super(maPhong, tenPhong, giaPhong, tinhTrang);
+                       int soNguoi, TinhTrangPhong tinhTrang, int soGiuong, boolean coDieuHoa) {
+        super(maPhong, tenPhong, giaPhong, soNguoi, tinhTrang);
         this.soGiuong = soGiuong;
         this.coDieuHoa = coDieuHoa;
+    }
+
+    public PhongThuong(String maPhong, String tenPhong, BigDecimal giaPhong,
+                       TinhTrangPhong tinhTrang, int soGiuong, boolean coDieuHoa) {
+        this(maPhong, tenPhong, giaPhong, Math.max(1, soGiuong * 2), tinhTrang, soGiuong, coDieuHoa);
     }
 
     public static BigDecimal getGiaMacDinh() { return GIA_MAC_DINH; }
@@ -40,7 +45,13 @@ public class PhongThuong extends Phong {
 
     @Override
     public Phong saoChep() {
-        return new PhongThuong(getMaPhong(), getTenPhong(), getGiaPhong(), getTinhTrang(), soGiuong, coDieuHoa);
+        return new PhongThuong(
+                getMaPhong(), getTenPhong(), getGiaPhong(), getSoNguoi(), getTinhTrang(), soGiuong, coDieuHoa);
+    }
+
+    @Override
+    public void suaThongTinRieng(BufferedReader reader) {
+        nhapThongTinRieng(reader);
     }
 
     @Override

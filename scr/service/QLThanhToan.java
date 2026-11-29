@@ -30,7 +30,6 @@ public class QLThanhToan {
             System.out.println("Loi: Khong the cap nhat trang thai hoa don!");
             return false;
         }
-        // Tu dong tra phong va giai phong phong neu phieu dat phong chua tra
         qlDatPhong.traPhong(h.getMaDatPhong());
         return true;
     }

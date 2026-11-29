@@ -11,12 +11,14 @@ import model.PhongThuong;
 import model.PhongVIP;
 import model.TinhTrangPhong;
 import service.QLPhong;
+import util.ConsoleInput;
 
 public class PhongUI {
-    int soLuong = 0;
-    Phong[] dsPhongMoi = new Phong[soLuong];
+    private static final String DUONG_KE = "-".repeat(120);
 
-    private static final String DUONG_KE = "-".repeat(100);
+    private Phong[] dsPhong;
+    private Phong[] dsPhongMoi;
+    private int soLuong = 0;
 
     private final BufferedReader reader;
     private final IPhong qlPhong;
@@ -114,23 +116,6 @@ public class PhongUI {
         }
     }
 
-    private boolean nhapCoKhong(String thongBao) {
-        while (true) {
-            System.out.print(thongBao);
-            String s = ConsoleInput.readLine(reader).trim();
-
-            if (s.equalsIgnoreCase("Y")) {
-                return true;
-            }
-
-            if (s.equalsIgnoreCase("N")) {
-                return false;
-            }
-
-            System.out.println("Chi nhap Y hoac N!");
-        }
-    }
-
     private BigDecimal nhapGia(String thongBao, BigDecimal macDinh) {
         while (true) {
             System.out.print(thongBao);
@@ -209,60 +194,6 @@ public class PhongUI {
         }
     }
 
-    // ================= GIA MAC DINH =================
-
-    private BigDecimal giaMacDinh(int loaiPhong) {
-
-        if (loaiPhong == 1) {
-            return PhongThuong.getGiaMacDinh();
-        }
-
-        return PhongVIP.getGiaMacDinh();
-    }
-
-    // ================= TAO PHONG =================
-
-    private Phong taoPhong(
-            int loaiPhong,
-            String maPhong,
-            String tenPhong,
-            BigDecimal giaPhong,
-            TinhTrangPhong tinhTrang) {
-
-        if (loaiPhong == 1) {
-
-            System.out.println("\n--- THONG TIN PHONG THUONG ---");
-
-            int soGiuong = nhapSoNguyenDuong("Nhap so giuong: ");
-
-            boolean coDieuHoa = nhapCoKhong("Phong co dieu hoa? (Y/N): ");
-
-            return new PhongThuong(
-                    maPhong,
-                    tenPhong,
-                    giaPhong,
-                    tinhTrang,
-                    soGiuong,
-                    coDieuHoa);
-
-        } else {
-
-            System.out.println("\n--- THONG TIN PHONG VIP ---");
-
-            int dienTich = nhapSoNguyenDuong("Nhap dien tich (m2): ");
-
-            boolean coBonTam = nhapCoKhong("Phong co bon tam? (Y/N): ");
-
-            return new PhongVIP(
-                    maPhong,
-                    tenPhong,
-                    giaPhong,
-                    tinhTrang,
-                    dienTich,
-                    coBonTam);
-        }
-    }
-
     // ================= IN BANG =================
 
     private void inBang(Phong[] ds) {
@@ -270,12 +201,13 @@ public class PhongUI {
         System.out.println(DUONG_KE);
 
         System.out.printf(
-                "%-5s %-10s %-15s %-8s %-14s %-18s %-12s %-12s%n",
+                "%-5s %-10s %-15s %-8s %-14s %-10s %-18s %-18s %-14s%n",
                 "STT",
                 "Ma phong",
                 "Ten phong",
                 "Loai",
                 "Gia phong",
+                "So nguoi",
                 "Tinh trang",
                 "Giuong/Dien tich",
                 "Tien ich");
@@ -298,17 +230,37 @@ public class PhongUI {
 
     // ================= THEM PHONG =================
 
+    private boolean daCoMaTrongMang(Phong[] ds, int soPhanTu, String maPhong) {
+        for (int i = 0; i < soPhanTu; i++) {
+            if (ds[i] != null && ds[i].getMaPhong() != null
+                    && ds[i].getMaPhong().equalsIgnoreCase(maPhong)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean daCoTenTrongMang(Phong[] ds, int soPhanTu, String tenPhong) {
+        for (int i = 0; i < soPhanTu; i++) {
+            if (ds[i] != null && ds[i].getTenPhong() != null
+                    && ds[i].getTenPhong().equalsIgnoreCase(tenPhong)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void themPhong() {
 
         System.out.println("\n========== THEM PHONG ==========");
 
-        String maPhong = nhapChuoi("Nhap ma phong: ");
+        String maPhong = nhapChuoi("Nhap ma phong: ").toUpperCase();
 
         while (qlPhong.timPhongTheoMa(maPhong) != null) {
 
             System.out.println("Ma phong da ton tai!");
 
-            maPhong = nhapChuoi("Nhap ma phong khac: ");
+            maPhong = nhapChuoi("Nhap ma phong khac: ").toUpperCase();
         }
 
         String tenPhong = nhapChuoi("Nhap ten phong: ");
@@ -318,7 +270,12 @@ public class PhongUI {
         }
 
         int loaiPhong = nhapLoaiPhong();
-        Phong phong = (loaiPhong == 1) ? new PhongThuong() : new PhongVIP();
+        Phong phong;
+        if (loaiPhong == 1) {
+            phong = new PhongThuong();
+        } else {
+            phong = new PhongVIP();
+        }
         phong.nhap(reader, maPhong, tenPhong);
 
         if (qlPhong.themPhong(phong)) {
@@ -332,49 +289,64 @@ public class PhongUI {
     public void themNhieuPhong() {
         System.out.println("\n========== THEM NHIEU PHONG ==========");
 
-        int soLuong = nhapSoNguyenDuong("Nhap so luong phong muon them: ");
+        soLuong = nhapSoNguyenDuong("Nhap so luong phong muon them: ");
+
+        dsPhongMoi = new Phong[soLuong];
 
         for (int i = 0; i < soLuong; i++) {
             System.out.println("\n--- Nhap phong thu " + (i + 1) + "/" + soLuong + " ---");
-            int loaiPhong = nhapLoaiPhong();
 
+            String maPhong = nhapChuoi("Nhap ma phong: ").toUpperCase();
+            while (qlPhong.timPhongTheoMa(maPhong) != null || daCoMaTrongMang(dsPhongMoi, i, maPhong)) {
+                System.out.println("Ma phong da ton tai!");
+                maPhong = nhapChuoi("Nhap ma phong khac: ").toUpperCase();
+            }
+
+            String tenPhong = nhapChuoi("Nhap ten phong: ");
+            while (qlPhong.timPhongTheoTen(tenPhong) || daCoTenTrongMang(dsPhongMoi, i, tenPhong)) {
+                System.out.println("Ten phong da ton tai!");
+                tenPhong = nhapChuoi("Nhap ten phong khac: ");
+            }
+
+            int loaiPhong = nhapLoaiPhong();
             if (loaiPhong == 1) {
                 dsPhongMoi[i] = new PhongThuong();
             } else {
                 dsPhongMoi[i] = new PhongVIP();
             }
-
-            dsPhongMoi[i].nhap(reader);
+            dsPhongMoi[i].nhap(reader, maPhong, tenPhong);
         }
 
-        System.out.println("\n--- KET QUA LUU  ---");
-        for (int i = 0; i < dsPhongMoi.length; i++) {
+        System.out.println("\n--- KET QUA LUU ---");
+        int thanhCong = 0;
+        for (int i = 0; i < soLuong; i++) {
             if (qlPhong.themPhong(dsPhongMoi[i])) {
-                System.out.println("Da luu phong #" + (i + 1) + ":");
+                thanhCong++;
+                System.out.println("Da luu phong #" + (i + 1) + " (" + dsPhongMoi[i].getLoaiPhong() + "):");
                 dsPhongMoi[i].xuat();
             } else {
-                System.out.println(
-                        "Khong the luu phong " + dsPhongMoi[i].getMaPhong() + " (trung ma/ten hoac khong hop le)!");
+                System.out.println("Khong the luu phong " + dsPhongMoi[i].getMaPhong()
+                        + " (trung ma/ten, danh sach day hoac khong hop le)!");
             }
         }
+        System.out.println("Tong ket: Da luu thanh cong " + thanhCong + "/" + soLuong + " phong.");
     }
-
     // ================= HIEN THI =================
 
     public void hienThiDanhSachPhong() {
 
         System.out.println("\n========== DANH SACH PHONG ==========");
 
-        Phong[] ds = qlPhong.layDanhSachPhong();
+        dsPhong = qlPhong.layDanhSachPhong();
 
-        if (ds == null || ds.length == 0) {
+        if (dsPhong == null || dsPhong.length == 0) {
             System.out.println("Danh sach phong trong!");
             return;
         }
 
-        inBang(ds);
+        inBang(dsPhong);
 
-        System.out.println("Tong so phong: " + ds.length);
+        System.out.println("Tong so phong: " + dsPhong.length);
     }
 
     // ================= TIM PHONG THEO MA =================
@@ -407,16 +379,16 @@ public class PhongUI {
 
         TinhTrangPhong tt = nhapTinhTrang();
 
-        Phong[] ds = qlPhong.layDanhSachPhongTheoTinhTrang(tt);
+        dsPhong = qlPhong.layDanhSachPhongTheoTinhTrang(tt);
 
-        if (ds == null || ds.length == 0) {
+        if (dsPhong == null || dsPhong.length == 0) {
             System.out.println("Khong co phong nao co tinh trang nay!");
             return;
         }
 
-        inBang(ds);
+        inBang(dsPhong);
 
-        System.out.println("So phong tim thay: " + ds.length);
+        System.out.println("So phong tim thay: " + dsPhong.length);
     }
 
     // ================= TIM PHONG TRONG =================
@@ -437,17 +409,17 @@ public class PhongUI {
             return;
         }
 
-        Phong[] ds = qlPhong.layPhongTrong(nhan, tra);
+        dsPhong = qlPhong.layPhongTrong(nhan, tra);
 
-        if (ds == null || ds.length == 0) {
+        if (dsPhong == null || dsPhong.length == 0) {
             System.out.println(
                     "Khong co phong trong trong khoang thoi gian nay!");
             return;
         }
 
-        inBang(ds);
+        inBang(dsPhong);
 
-        System.out.println("So phong trong: " + ds.length);
+        System.out.println("So phong trong: " + dsPhong.length);
     }
 
     // ================= LOC THEO LOAI PHONG =================
@@ -455,15 +427,15 @@ public class PhongUI {
     public void locPhongTheoLoai() {
         System.out.println("\n========== LOC PHONG THEO LOAI ==========");
         int loai = nhapLoaiPhong();
-        Phong[] ds = (loai == 1)
+        dsPhong = (loai == 1)
                 ? qlPhong.layDanhSachPhongThuong()
                 : qlPhong.layDanhSachPhongVIP();
-        if (ds == null || ds.length == 0) {
+        if (dsPhong == null || dsPhong.length == 0) {
             System.out.println("Khong co phong thuoc loai nay!");
             return;
         }
-        inBang(ds);
-        System.out.println("So phong tim thay: " + ds.length);
+        inBang(dsPhong);
+        System.out.println("So phong tim thay: " + dsPhong.length);
     }
 
     // ================= SAO CHEP PHONG =================
@@ -487,14 +459,9 @@ public class PhongUI {
             return;
         }
 
-        System.out.println("\nThong tin phong hien tai:");
-
-        inBang(new Phong[] { cu });
-
         boolean choDoiTinhTrang = cu.getTinhTrang() == TinhTrangPhong.TRONG
                 || cu.getTinhTrang() == TinhTrangPhong.DANG_BAO_TRI;
 
-        // Tao ban sao de tranh thay doi truc tiep phong goc
         Phong moi = saoChepPhong(cu);
 
         if (moi == null) {
@@ -504,11 +471,16 @@ public class PhongUI {
 
         while (true) {
 
+            System.out.println("\nThong tin dang chinh sua:");
+            inBang(new Phong[] { moi });
+
             System.out.println("\n--- CHON MUC CAN SUA ---");
             System.out.println("1. Ten phong");
             System.out.println("2. Gia phong");
-            System.out.println("3. Tinh trang");
-            System.out.println("4. Luu thay doi");
+            System.out.println("3. So nguoi");
+            System.out.println("4. Tinh trang");
+            System.out.println("5. Thong tin rieng (" + moi.getLoaiPhong() + ")");
+            System.out.println("6. Luu thay doi");
             System.out.println("0. Huy");
 
             int chon = nhapSoNguyen("Chon: ");
@@ -516,8 +488,12 @@ public class PhongUI {
             switch (chon) {
 
                 case 1 -> {
-                    moi.setTenPhong(
-                            nhapChuoi("Nhap ten phong moi: "));
+                    String tenMoi = nhapChuoi("Nhap ten phong moi: ");
+                    while (!tenMoi.equalsIgnoreCase(cu.getTenPhong()) && qlPhong.timPhongTheoTen(tenMoi)) {
+                        System.out.println("Ten phong da ton tai o phong khac!");
+                        tenMoi = nhapChuoi("Nhap ten phong khac: ");
+                    }
+                    moi.setTenPhong(tenMoi);
                 }
 
                 case 2 -> {
@@ -526,6 +502,11 @@ public class PhongUI {
                 }
 
                 case 3 -> {
+                    moi.setSoNguoi(
+                            nhapSoNguyenDuong("Nhap so nguoi moi: "));
+                }
+
+                case 4 -> {
 
                     if (choDoiTinhTrang) {
 
@@ -542,15 +523,17 @@ public class PhongUI {
                     }
                 }
 
-                case 4 -> {
+                case 5 -> {
+                    moi.suaThongTinRieng(reader);
+                }
+
+                case 6 -> {
 
                     if (qlPhong.suaPhong(moi)) {
                         System.out.println("Cap nhat phong thanh cong!");
-                    } else {
-                        System.out.println("Cap nhat phong that bai!");
+                        return;
                     }
-
-                    return;
+                    System.out.println("Cap nhat phong that bai! Vui long kiem tra lai thong tin.");
                 }
 
                 case 0 -> {
@@ -617,10 +600,7 @@ public class PhongUI {
 
         for (TinhTrangPhong tt : TinhTrangPhong.values()) {
 
-            System.out.println(
-                    tt + ": "
-                            + qlPhong.demSoLuongPhongTheoTinhTrang(tt)
-                            + " phong");
+            System.out.println( tt + ": "+ qlPhong.demSoLuongPhongTheoTinhTrang(tt)+ " phong");
         }
 
         System.out.println("--------------------------------------");

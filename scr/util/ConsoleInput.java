@@ -8,14 +8,11 @@ import java.nio.charset.StandardCharsets;
 public final class ConsoleInput {
     private static final BufferedReader READER =
             new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
-
     private ConsoleInput() {
     }
-
     public static BufferedReader getReader() {
         return READER;
     }
-
     public static String readLine(BufferedReader reader) {
         try {
             String line = reader.readLine();
@@ -27,7 +24,6 @@ public final class ConsoleInput {
             return "";
         }
     }
-
     public static String readLine() {
         return readLine(READER);
     }

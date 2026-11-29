@@ -8,6 +8,8 @@ import java.time.LocalDate;
 import java.util.Arrays;
 import model.DatPhong;
 import model.Phong;
+import model.PhongThuong;
+import model.PhongVIP;
 import model.TinhTrangPhong;
 import model.TrangThaiDatPhong;
 
@@ -42,8 +44,20 @@ public class QLPhong implements IPhong {
             System.out.println("Gia phong phai lon hon 0!");
             return false;
         }
+        if (phong.getSoNguoi() <= 0) {
+            System.out.println("So nguoi phai lon hon 0!");
+            return false;
+        }
         if (phong.getTinhTrang() == null) {
             System.out.println("Tinh trang phong khong hop le!");
+            return false;
+        }
+        if (phong instanceof PhongThuong t && t.getSoGiuong() <= 0) {
+            System.out.println("So giuong phai lon hon 0!");
+            return false;
+        }
+        if (phong instanceof PhongVIP v && v.getDienTich() <= 0) {
+            System.out.println("Dien tich phong VIP phai lon hon 0!");
             return false;
         }
         return true;
@@ -67,18 +81,19 @@ public class QLPhong implements IPhong {
             return false;
         }
 
-        phong.setMaPhong(chuanHoaMaPhong(phong.getMaPhong()));
-        phong.setTenPhong(phong.getTenPhong().trim());
+        Phong banLuu = phong.saoChep();
+        banLuu.setMaPhong(chuanHoaMaPhong(banLuu.getMaPhong()));
+        banLuu.setTenPhong(banLuu.getTenPhong().trim());
 
-        if (phongDAO.timPhongTheoMa(phong.getMaPhong()) != null) {
+        if (phongDAO.timPhongTheoMa(banLuu.getMaPhong()) != null) {
             System.out.println("Ma phong da ton tai!");
             return false;
         }
-        if (phongDAO.timPhongTheoTen(phong.getTenPhong())) {
+        if (phongDAO.timPhongTheoTen(banLuu.getTenPhong())) {
             System.out.println("Ten phong da ton tai!");
             return false;
         }
-        return phongDAO.themPhong(phong);
+        return phongDAO.themPhong(banLuu);
     }
 
     @Override
@@ -93,15 +108,33 @@ public class QLPhong implements IPhong {
             return false;
         }
 
-        phong.setMaPhong(phongCu.getMaPhong());
-        phong.setTenPhong(phong.getTenPhong().trim());
+        TinhTrangPhong ttCu = phongCu.getTinhTrang();
+        TinhTrangPhong ttMoi = phong.getTinhTrang();
+        if (ttCu != ttMoi) {
+            if (ttCu == TinhTrangPhong.DANG_SU_DUNG || ttCu == TinhTrangPhong.DA_DAT) {
+                System.out.println("Khong the doi tinh trang phong dang dat hoac dang su dung!");
+                return false;
+            }
+            if (ttMoi == TinhTrangPhong.DANG_SU_DUNG || ttMoi == TinhTrangPhong.DA_DAT) {
+                System.out.println("Tinh trang DA_DAT / DANG_SU_DUNG do nghiep vu dat phong quan ly!");
+                return false;
+            }
+            if (ttMoi == TinhTrangPhong.DANG_BAO_TRI && phongConPhieuDat(phongCu.getMaPhong())) {
+                System.out.println("Khong the chuyen bao tri: phong dang con phieu dat!");
+                return false;
+            }
+        }
 
-        if (phongDAO.timPhongTheoTenKhacMa(phong.getTenPhong(), phongCu.getMaPhong())) {
+        Phong banLuu = phong.saoChep();
+        banLuu.setMaPhong(phongCu.getMaPhong());
+        banLuu.setTenPhong(banLuu.getTenPhong().trim());
+
+        if (phongDAO.timPhongTheoTenKhacMa(banLuu.getTenPhong(), phongCu.getMaPhong())) {
             System.out.println("Ten phong da ton tai o phong khac!");
             return false;
         }
 
-        return phongDAO.suaPhong(phongCu.getMaPhong(), phong);
+        return phongDAO.suaPhong(phongCu.getMaPhong(), banLuu);
     }
 
     @Override
@@ -114,8 +147,9 @@ public class QLPhong implements IPhong {
             System.out.println("Khong tim thay phong!");
             return false;
         }
-        p.setTinhTrang(tinhTrang);
-        return phongDAO.suaPhong(p.getMaPhong(), p);
+        Phong banSao = p.saoChep();
+        banSao.setTinhTrang(tinhTrang);
+        return phongDAO.suaPhong(p.getMaPhong(), banSao);
     }
 
     @Override
@@ -131,8 +165,9 @@ public class QLPhong implements IPhong {
             System.out.println("Phong khong ton tai!");
             return false;
         }
-        if (phong.getTinhTrang() == TinhTrangPhong.DANG_SU_DUNG) {
-            System.out.println("Khong the xoa phong dang co khach su dung!");
+        if (phong.getTinhTrang() == TinhTrangPhong.DANG_SU_DUNG
+                || phong.getTinhTrang() == TinhTrangPhong.DA_DAT) {
+            System.out.println("Khong the xoa phong dang duoc dat hoac su dung!");
             return false;
         }
         if (phongConPhieuDat(phong.getMaPhong())) {
@@ -165,7 +200,7 @@ public class QLPhong implements IPhong {
         Phong[] tam = new Phong[tatCa.length];
         int dem = 0;
         for (Phong p : tatCa) {
-            if (p.getTinhTrang() != TinhTrangPhong.DANG_BAO_TRI
+            if (p != null && p.getTinhTrang() != TinhTrangPhong.DANG_BAO_TRI
                     && datPhongDAO.kiemTraPhongTrong(p.getMaPhong(), ngayNhan, ngayTra)) {
                 tam[dem++] = p;
             }

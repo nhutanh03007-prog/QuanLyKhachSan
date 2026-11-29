@@ -224,7 +224,8 @@ public final class QuanLyDuLieuFile {
 
     // =========================================================================
     // 1. PHONG (phong.dat)
-    // Quy trinh ghi/doc: loai -> ma -> ten -> gia -> tinhTrang -> (thuoc tinh rieng)
+    // Quy trinh ghi/doc V2: loai -> ma -> ten -> gia -> soNguoi -> tinhTrang -> (thuoc tinh rieng)
+    // Ho tro doc nguoc dinh dang cu ("THUONG" / "VIP" chua co soNguoi)
     // =========================================================================
 
     public static Phong[] docPhong() {
@@ -240,14 +241,27 @@ public final class QuanLyDuLieuFile {
                 String ma = dis.readUTF();
                 String ten = dis.readUTF();
                 BigDecimal gia = new BigDecimal(dis.readUTF());
-                TinhTrangPhong tinhTrang = TinhTrangPhong.valueOf(dis.readUTF());
 
                 Phong p;
-                if ("THUONG".equals(loai)) {
+                if ("THUONG_V2".equals(loai)) {
+                    int soNguoi = dis.readInt();
+                    TinhTrangPhong tinhTrang = TinhTrangPhong.valueOf(dis.readUTF());
+                    int soGiuong = dis.readInt();
+                    boolean coDieuHoa = dis.readBoolean();
+                    p = new PhongThuong(ma, ten, gia, soNguoi, tinhTrang, soGiuong, coDieuHoa);
+                } else if ("VIP_V2".equals(loai)) {
+                    int soNguoi = dis.readInt();
+                    TinhTrangPhong tinhTrang = TinhTrangPhong.valueOf(dis.readUTF());
+                    int dienTich = dis.readInt();
+                    boolean coBonTam = dis.readBoolean();
+                    p = new PhongVIP(ma, ten, gia, soNguoi, tinhTrang, dienTich, coBonTam);
+                } else if ("THUONG".equals(loai)) {
+                    TinhTrangPhong tinhTrang = TinhTrangPhong.valueOf(dis.readUTF());
                     int soGiuong = dis.readInt();
                     boolean coDieuHoa = dis.readBoolean();
                     p = new PhongThuong(ma, ten, gia, tinhTrang, soGiuong, coDieuHoa);
                 } else if ("VIP".equals(loai)) {
+                    TinhTrangPhong tinhTrang = TinhTrangPhong.valueOf(dis.readUTF());
                     int dienTich = dis.readInt();
                     boolean coBonTam = dis.readBoolean();
                     p = new PhongVIP(ma, ten, gia, tinhTrang, dienTich, coBonTam);
@@ -277,18 +291,20 @@ public final class QuanLyDuLieuFile {
             for (int i = 0; i < soLuong; i++) {
                 Phong p = danhSach[i];
                 if (p instanceof PhongThuong t) {
-                    dos.writeUTF("THUONG");
+                    dos.writeUTF("THUONG_V2");
                     dos.writeUTF(t.getMaPhong());
                     dos.writeUTF(t.getTenPhong());
                     dos.writeUTF(t.getGiaPhong().toPlainString());
+                    dos.writeInt(t.getSoNguoi());
                     dos.writeUTF(t.getTinhTrang().name());
                     dos.writeInt(t.getSoGiuong());
                     dos.writeBoolean(t.isCoDieuHoa());
                 } else if (p instanceof PhongVIP v) {
-                    dos.writeUTF("VIP");
+                    dos.writeUTF("VIP_V2");
                     dos.writeUTF(v.getMaPhong());
                     dos.writeUTF(v.getTenPhong());
                     dos.writeUTF(v.getGiaPhong().toPlainString());
+                    dos.writeInt(v.getSoNguoi());
                     dos.writeUTF(v.getTinhTrang().name());
                     dos.writeInt(v.getDienTich());
                     dos.writeBoolean(v.isCoBonTam());

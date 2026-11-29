@@ -23,16 +23,31 @@ public class PhongDAO {
             soLuongPhong = 0;
             return;
         }
-        danhSachPhong = Arrays.copyOf(duLieu, Math.max(20, duLieu.length));
-        soLuongPhong = duLieu.length;
+        danhSachPhong = new Phong[Math.max(20, duLieu.length)];
+        soLuongPhong = 0;
+        for (Phong p : duLieu) {
+            if (hopLe(p)) {
+                danhSachPhong[soLuongPhong++] = p;
+            }
+        }
     }
 
     private static boolean hopLe(Phong p) {
-        return p != null
-                && p.getMaPhong() != null && !p.getMaPhong().trim().isEmpty()
-                && p.getTenPhong() != null && !p.getTenPhong().trim().isEmpty()
-                && p.getGiaPhong() != null && p.getGiaPhong().signum() > 0
-                && p.getTinhTrang() != null;
+        if (p == null
+                || p.getMaPhong() == null || p.getMaPhong().trim().isEmpty()
+                || p.getTenPhong() == null || p.getTenPhong().trim().isEmpty()
+                || p.getGiaPhong() == null || p.getGiaPhong().signum() <= 0
+                || p.getSoNguoi() <= 0
+                || p.getTinhTrang() == null) {
+            return false;
+        }
+        if (p instanceof PhongThuong t) {
+            return t.getSoGiuong() > 0;
+        }
+        if (p instanceof PhongVIP v) {
+            return v.getDienTich() > 0;
+        }
+        return true;
     }
 
     private static boolean ghiFile() {
@@ -45,7 +60,8 @@ public class PhongDAO {
         }
         String ma = maPhong.trim();
         for (int i = 0; i < soLuongPhong; i++) {
-            if (danhSachPhong[i].getMaPhong().equalsIgnoreCase(ma)) {
+            if (danhSachPhong[i] != null && danhSachPhong[i].getMaPhong() != null
+                    && danhSachPhong[i].getMaPhong().equalsIgnoreCase(ma)) {
                 return i;
             }
         }
@@ -94,12 +110,16 @@ public class PhongDAO {
             System.out.println("Ma phong da ton tai!");
             return false;
         }
+        if (timPhongTheoTen(phong.getTenPhong())) {
+            System.out.println("Ten phong da ton tai!");
+            return false;
+        }
         if (soLuongPhong >= danhSachPhong.length) {
             danhSachPhong = Arrays.copyOf(danhSachPhong, danhSachPhong.length * 2);
         }
 
         int viTriMoi = soLuongPhong;
-        danhSachPhong[soLuongPhong++] = phong;
+        danhSachPhong[soLuongPhong++] = phong.saoChep();
 
         if (!ghiFile()) {
             soLuongPhong--;
@@ -145,9 +165,13 @@ public class PhongDAO {
             System.out.println("Ma phong da ton tai!");
             return false;
         }
+        if (timPhongTheoTenKhacMa(phongMoi.getTenPhong(), danhSachPhong[vt].getMaPhong())) {
+            System.out.println("Ten phong da ton tai o phong khac!");
+            return false;
+        }
 
         Phong phongCu = danhSachPhong[vt];
-        danhSachPhong[vt] = phongMoi;
+        danhSachPhong[vt] = phongMoi.saoChep();
 
         if (!ghiFile()) {
             danhSachPhong[vt] = phongCu;
@@ -171,7 +195,7 @@ public class PhongDAO {
         Phong[] ketQua = new Phong[soLuongPhong];
         int vt = 0;
         for (int i = 0; i < soLuongPhong; i++) {
-            if (danhSachPhong[i].getTinhTrang() == tinhTrang) {
+            if (danhSachPhong[i] != null && danhSachPhong[i].getTinhTrang() == tinhTrang) {
                 ketQua[vt++] = danhSachPhong[i];
             }
         }
@@ -184,7 +208,7 @@ public class PhongDAO {
         }
         int dem = 0;
         for (int i = 0; i < soLuongPhong; i++) {
-            if (danhSachPhong[i].getTinhTrang() == tinhTrang) {
+            if (danhSachPhong[i] != null && danhSachPhong[i].getTinhTrang() == tinhTrang) {
                 dem++;
             }
         }
@@ -198,7 +222,7 @@ public class PhongDAO {
                 dem++;
             }
         }
-        Phong[] ketQua = new PhongVIP[dem];
+        Phong[] ketQua = new Phong[dem];
         int vt = 0;
         for (int i = 0; i < soLuongPhong; i++) {
             if (danhSachPhong[i] instanceof PhongVIP) {
@@ -215,7 +239,7 @@ public class PhongDAO {
                 dem++;
             }
         }
-        Phong[] ketQua = new PhongThuong[dem];
+        Phong[] ketQua = new Phong[dem];
         int vt = 0;
         for (int i = 0; i < soLuongPhong; i++) {
             if (danhSachPhong[i] instanceof PhongThuong) {

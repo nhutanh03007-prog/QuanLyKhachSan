@@ -1,28 +1,31 @@
 package model;
 
 import java.io.BufferedReader;
-import java.io.IOException;
 import java.math.BigDecimal;
+import util.ConsoleInput;
 
 public abstract class Phong {
 
     private String maPhong;
     private String tenPhong;
     private BigDecimal giaPhong;
+    private int soNguoi;
     private TinhTrangPhong tinhTrang;
 
     protected Phong() {
         this.maPhong = "";
         this.tenPhong = "";
         this.giaPhong = BigDecimal.ZERO;
-        this.tinhTrang = null;
+        this.soNguoi = 1;
+        this.tinhTrang = TinhTrangPhong.TRONG;
     }
 
     protected Phong(String maPhong, String tenPhong,
-                    BigDecimal giaPhong, TinhTrangPhong tinhTrang) {
+                    BigDecimal giaPhong, int soNguoi, TinhTrangPhong tinhTrang) {
         this.maPhong = maPhong;
         this.tenPhong = tenPhong;
         this.giaPhong = giaPhong;
+        this.soNguoi = soNguoi;
         this.tinhTrang = tinhTrang;
     }
 
@@ -36,16 +39,19 @@ public abstract class Phong {
 
     public abstract Phong saoChep();
 
+    public abstract void suaThongTinRieng(BufferedReader reader);
 
     public void nhap(BufferedReader reader) {
         this.maPhong = nhapChuoi(reader, "Nhap ma phong: ").toUpperCase();
         this.tenPhong = nhapChuoi(reader, "Nhap ten phong: ");
+        this.soNguoi = nhapSoNguyenDuong(reader, "Nhap so nguoi: ");
         nhapPhanGiaVaTinhTrang(reader);
     }
 
     public void nhap(BufferedReader reader, String maPhongSan, String tenPhongSan) {
         this.maPhong = maPhongSan == null ? "" : maPhongSan.trim().toUpperCase();
         this.tenPhong = tenPhongSan == null ? "" : tenPhongSan.trim();
+        this.soNguoi = nhapSoNguyenDuong(reader, "Nhap so nguoi: ");
         nhapPhanGiaVaTinhTrang(reader);
     }
 
@@ -64,17 +70,19 @@ public abstract class Phong {
         System.out.println("Ten phong  : " + tenPhong);
         System.out.println("Loai phong : " + getLoaiPhong());
         System.out.println("Gia phong  : " + (giaPhong == null ? "0" : giaPhong.toPlainString()) + " VND");
+        System.out.println("So nguoi   : " + soNguoi);
         System.out.println("Tinh trang : " + tinhTrang);
     }
 
     public void xuatDongBang(int stt) {
         System.out.printf(
-                "%-5d %-10s %-15s %-8s %-14s %-18s %-12s %-12s%n",
+                "%-5d %-10s %-15s %-8s %-14s %-10d %-18s %-18s %-14s%n",
                 stt,
                 maPhong,
                 tenPhong,
                 getLoaiPhong(),
                 giaPhong == null ? "0" : giaPhong.toPlainString(),
+                soNguoi,
                 tinhTrang,
                 getThongTinRieng(),
                 getTienIch()
@@ -82,15 +90,7 @@ public abstract class Phong {
     }
 
     protected static String docDong(BufferedReader reader) {
-        try {
-            String line = reader.readLine();
-            if (line == null) {
-                System.exit(0);
-            }
-            return line;
-        } catch (IOException e) {
-            return "";
-        }
+        return ConsoleInput.readLine(reader);
     }
 
     protected static String nhapChuoi(BufferedReader reader, String thongBao) {
@@ -175,6 +175,14 @@ public abstract class Phong {
         this.giaPhong = giaPhong;
     }
 
+    public int getSoNguoi() {
+        return soNguoi;
+    }
+
+    public void setSoNguoi(int soNguoi) {
+        this.soNguoi = soNguoi;
+    }
+
     public TinhTrangPhong getTinhTrang() {
         return tinhTrang;
     }
@@ -189,6 +197,7 @@ public abstract class Phong {
                 + " | Ten phong: " + tenPhong
                 + " | Loai phong: " + getLoaiPhong()
                 + " | Gia phong: " + giaPhong
+                + " | So nguoi: " + soNguoi
                 + " | Tinh trang: " + tinhTrang;
     }
 }
