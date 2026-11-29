@@ -26,7 +26,6 @@ public abstract class Phong {
         this.tinhTrang = tinhTrang;
     }
 
-    // Cac phuong thuc da hinh: lop cha khai bao, lop con (PhongThuong / PhongVIP) cai dat rieng
     public abstract String getLoaiPhong();
 
     public abstract BigDecimal getGiaMacDinhPhong();
@@ -37,7 +36,6 @@ public abstract class Phong {
 
     public abstract Phong saoChep();
 
-    // ================= HAM NHAP / XUAT DUNG CHUNG (LOP CON TAI SU DUNG QUA super) =================
 
     public void nhap(BufferedReader reader) {
         this.maPhong = nhapChuoi(reader, "Nhap ma phong: ").toUpperCase();
@@ -82,8 +80,6 @@ public abstract class Phong {
                 getTienIch()
         );
     }
-
-    // ================= HAM HO TRO NHAP DUNG CHUNG CHO LOP CHA VA LOP CON =================
 
     protected static String docDong(BufferedReader reader) {
         try {
@@ -155,8 +151,6 @@ public abstract class Phong {
             }
         }
     }
-
-    // Getter / Setter
     public String getMaPhong() {
         return maPhong;
     }

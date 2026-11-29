@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import model.KhachHang;
 import service.QLKhachHang;
+import util.ConsoleInput;
 
 public class KhachHangUI {
     private final BufferedReader reader;

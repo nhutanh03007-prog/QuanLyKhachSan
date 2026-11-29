@@ -13,6 +13,7 @@ import model.TrangThaiDatPhong;
 import service.QLDatPhong;
 import service.QLKhachHang;
 import service.QLPhong;
+import util.ConsoleInput;
 
 public class DatPhongUI {
     private final BufferedReader reader;
