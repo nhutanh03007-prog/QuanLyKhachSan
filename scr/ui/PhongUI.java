@@ -17,8 +17,6 @@ public class PhongUI {
     private static final String DUONG_KE = "-".repeat(120);
 
     private Phong[] dsPhong;
-    private Phong[] dsPhongMoi;
-    private int soLuong = 0;
 
     private final BufferedReader reader;
     private final IPhong qlPhong;
@@ -51,7 +49,6 @@ public class PhongUI {
             System.out.println("8. Thong ke phong theo tinh trang");
             System.out.println("9. Tim phong trong theo ngay");
             System.out.println("10. Loc phong theo loai (Thuong / VIP)");
-            System.out.println("11. Them nhieu phong cung luc");
             System.out.println("0. Thoat");
             System.out.println("======================================");
 
@@ -68,7 +65,6 @@ public class PhongUI {
                 case 8 -> thongKePhongTheoTinhTrang();
                 case 9 -> timPhongTrong();
                 case 10 -> locPhongTheoLoai();
-                case 11 -> themNhieuPhong();
                 case 0 -> System.out.println("Thoat quan ly phong!");
                 default -> System.out.println("Lua chon khong hop le!");
             }
@@ -230,26 +226,6 @@ public class PhongUI {
 
     // ================= THEM PHONG =================
 
-    private boolean daCoMaTrongMang(Phong[] ds, int soPhanTu, String maPhong) {
-        for (int i = 0; i < soPhanTu; i++) {
-            if (ds[i] != null && ds[i].getMaPhong() != null
-                    && ds[i].getMaPhong().equalsIgnoreCase(maPhong)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private boolean daCoTenTrongMang(Phong[] ds, int soPhanTu, String tenPhong) {
-        for (int i = 0; i < soPhanTu; i++) {
-            if (ds[i] != null && ds[i].getTenPhong() != null
-                    && ds[i].getTenPhong().equalsIgnoreCase(tenPhong)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     public void themPhong() {
 
         System.out.println("\n========== THEM PHONG ==========");
@@ -286,51 +262,6 @@ public class PhongUI {
         }
     }
 
-    public void themNhieuPhong() {
-        System.out.println("\n========== THEM NHIEU PHONG ==========");
-
-        soLuong = nhapSoNguyenDuong("Nhap so luong phong muon them: ");
-
-        dsPhongMoi = new Phong[soLuong];
-
-        for (int i = 0; i < soLuong; i++) {
-            System.out.println("\n--- Nhap phong thu " + (i + 1) + "/" + soLuong + " ---");
-
-            String maPhong = nhapChuoi("Nhap ma phong: ").toUpperCase();
-            while (qlPhong.timPhongTheoMa(maPhong) != null || daCoMaTrongMang(dsPhongMoi, i, maPhong)) {
-                System.out.println("Ma phong da ton tai!");
-                maPhong = nhapChuoi("Nhap ma phong khac: ").toUpperCase();
-            }
-
-            String tenPhong = nhapChuoi("Nhap ten phong: ");
-            while (qlPhong.timPhongTheoTen(tenPhong) || daCoTenTrongMang(dsPhongMoi, i, tenPhong)) {
-                System.out.println("Ten phong da ton tai!");
-                tenPhong = nhapChuoi("Nhap ten phong khac: ");
-            }
-
-            int loaiPhong = nhapLoaiPhong();
-            if (loaiPhong == 1) {
-                dsPhongMoi[i] = new PhongThuong();
-            } else {
-                dsPhongMoi[i] = new PhongVIP();
-            }
-            dsPhongMoi[i].nhap(reader, maPhong, tenPhong);
-        }
-
-        System.out.println("\n--- KET QUA LUU ---");
-        int thanhCong = 0;
-        for (int i = 0; i < soLuong; i++) {
-            if (qlPhong.themPhong(dsPhongMoi[i])) {
-                thanhCong++;
-                System.out.println("Da luu phong #" + (i + 1) + " (" + dsPhongMoi[i].getLoaiPhong() + "):");
-                dsPhongMoi[i].xuat();
-            } else {
-                System.out.println("Khong the luu phong " + dsPhongMoi[i].getMaPhong()
-                        + " (trung ma/ten, danh sach day hoac khong hop le)!");
-            }
-        }
-        System.out.println("Tong ket: Da luu thanh cong " + thanhCong + "/" + soLuong + " phong.");
-    }
     // ================= HIEN THI =================
 
     public void hienThiDanhSachPhong() {
