@@ -207,8 +207,13 @@ public class ThanhToanUI {
     private void lapHoaDonTuDatPhong() {
         String maHD = nhapChuoi("Ma hoa don: ").toUpperCase();
         String maDP = nhapChuoi("Ma dat phong: ").toUpperCase();
-        BigDecimal giamGia = nhapTien("Giam gia: ", true);
-        HoaDon hd = qlHoaDon.lapHoaDonTuDatPhong(maHD, maDP, giamGia);
+        int tongSLDV = qlHoaDon.demTongSoLuongDichVu(maDP);
+        int phanTramGiam = qlHoaDon.layPhanTramGiamDichVu(maDP);
+        BigDecimal giamGiaTuDong = qlHoaDon.tinhGiamGiaDichVu(maDP);
+        System.out.println("Tong so luong dich vu: " + tongSLDV
+                + " -> Muc giam dich vu: " + phanTramGiam + "% ("
+                + tien(giamGiaTuDong) + " VND, khong giam tien phong)");
+        HoaDon hd = qlHoaDon.lapHoaDonTuDatPhong(maHD, maDP, giamGiaTuDong);
         if (hd == null) {
             System.out.println("Lap hoa don that bai!");
             return;
