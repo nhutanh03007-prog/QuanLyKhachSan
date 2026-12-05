@@ -13,6 +13,7 @@ public class ChiTietDichVu {
     private BigDecimal thanhTien;
 
     public ChiTietDichVu() {
+        this.thanhTien = BigDecimal.ZERO;
     }
 
     public ChiTietDichVu(String maDatPhong, String maDichVu, LocalDate ngayDatDichVu, LocalDate ngayNhan, int soLuong,
@@ -23,6 +24,7 @@ public class ChiTietDichVu {
         this.ngayNhan = ngayNhan;
         this.soLuong = soLuong;
         this.donGia = donGia;
+        capNhatThanhTien();
     }
 
     public String getMaDatPhong() {
@@ -63,6 +65,7 @@ public class ChiTietDichVu {
 
     public void setSoLuong(int v) {
         soLuong = v;
+        capNhatThanhTien();
     }
 
     public BigDecimal getDonGia() {
@@ -71,6 +74,7 @@ public class ChiTietDichVu {
 
     public void setDonGia(BigDecimal v) {
         donGia = v;
+        capNhatThanhTien();
     }
 
     public BigDecimal getThanhTien() {
@@ -79,6 +83,14 @@ public class ChiTietDichVu {
 
     public void setThanhTien(BigDecimal v) {
         thanhTien = v;
+    }
+
+    private void capNhatThanhTien() {
+        if (donGia == null || soLuong <= 0) {
+            thanhTien = BigDecimal.ZERO;
+        } else {
+            thanhTien = donGia.multiply(BigDecimal.valueOf(soLuong));
+        }
     }
 
     @Override

@@ -3,6 +3,9 @@ package model;
 import java.math.BigDecimal;
 
 public class DichVu {
+    public static final String TRANG_THAI_HOAT_DONG = "DANG_HOAT_DONG";
+    public static final String TRANG_THAI_NGUNG = "NGUNG_HOAT_DONG";
+
     private String maDichVu;
     private String tenDichVu;
     private String loaiDichVu;
@@ -17,7 +20,7 @@ public class DichVu {
         loaiDichVu = "";
         donViTinh = "";
         gia = BigDecimal.ZERO;
-        trangThai = "";
+        trangThai = TRANG_THAI_HOAT_DONG;
         moTa = "";
     }
 

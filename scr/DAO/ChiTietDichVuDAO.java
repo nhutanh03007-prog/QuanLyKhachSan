@@ -1,6 +1,7 @@
 package DAO;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Arrays;
 import model.ChiTietDichVu;
 
@@ -19,9 +20,12 @@ public class ChiTietDichVuDAO {
             return;
         }
         for (ChiTietDichVu c : duLieu) {
-            if (hopLe(c) && timNoiBo(c.getMaDatPhong(), c.getMaDichVu()) == null) {
-                c.setThanhTien(tinhThanhTienNoiBo(c));
-                danhSachChiTiet[soLuongChiTiet++] = c;
+            if (hopLe(c)) {
+                chuanHoa(c);
+                if (timNoiBo(c.getMaDatPhong(), c.getMaDichVu()) == null) {
+                    c.setThanhTien(tinhThanhTienNoiBo(c));
+                    danhSachChiTiet[soLuongChiTiet++] = c;
+                }
             }
         }
     }
@@ -43,16 +47,33 @@ public class ChiTietDichVuDAO {
         if (!hopLe(c)) {
             return false;
         }
+        chuanHoa(c);
         ChiTietDichVu cu = timTheoMa(c.getMaDatPhong(), c.getMaDichVu());
         if (cu != null) {
             int sl = cu.getSoLuong();
+            if ((long) sl + c.getSoLuong() > Integer.MAX_VALUE) {
+                return false;
+            }
             BigDecimal dg = cu.getDonGia(), tt = cu.getThanhTien();
+            LocalDate ngayDatCu = cu.getNgayDatDichVu(), ngayNhanCu = cu.getNgayNhan();
             cu.setSoLuong(sl + c.getSoLuong());
-            cu.setDonGia(c.getDonGia());
+            if (dg == null || dg.signum() <= 0) {
+                cu.setDonGia(c.getDonGia());
+            }
+            if (ngayDatCu == null && c.getNgayDatDichVu() != null) {
+                cu.setNgayDatDichVu(c.getNgayDatDichVu());
+            }
+            if (c.getNgayNhan() != null
+                    && (cu.getNgayDatDichVu() == null || !c.getNgayNhan().isBefore(cu.getNgayDatDichVu()))
+                    && (ngayNhanCu == null || c.getNgayNhan().isAfter(ngayNhanCu))) {
+                cu.setNgayNhan(c.getNgayNhan());
+            }
             cu.setThanhTien(tinhThanhTien(cu));
             if (!ghiFile()) {
                 cu.setSoLuong(sl);
                 cu.setDonGia(dg);
+                cu.setNgayDatDichVu(ngayDatCu);
+                cu.setNgayNhan(ngayNhanCu);
                 cu.setThanhTien(tt);
                 return false;
             }
@@ -76,6 +97,7 @@ public class ChiTietDichVuDAO {
         if (!hopLe(c)) {
             return false;
         }
+        chuanHoa(c);
         for (int i = 0; i < soLuongChiTiet; i++) {
             if (cungKhoa(danhSachChiTiet[i], c.getMaDatPhong(), c.getMaDichVu())) {
                 ChiTietDichVu old = danhSachChiTiet[i];
@@ -129,7 +151,7 @@ public class ChiTietDichVuDAO {
         if (!rong(dp)) {
             String target = dp.trim();
             for (int i = 0; i < soLuongChiTiet; i++) {
-                if (danhSachChiTiet[i] != null && target.equalsIgnoreCase(danhSachChiTiet[i].getMaDatPhong())) {
+                if (danhSachChiTiet[i] != null && cungMa(danhSachChiTiet[i].getMaDatPhong(), target)) {
                     tam[dem++] = danhSachChiTiet[i];
                 }
             }
@@ -143,7 +165,7 @@ public class ChiTietDichVuDAO {
         }
         String target = ma.trim();
         for (int i = 0; i < soLuongChiTiet; i++) {
-            if (danhSachChiTiet[i] != null && target.equalsIgnoreCase(danhSachChiTiet[i].getMaDichVu())) {
+            if (danhSachChiTiet[i] != null && cungMa(danhSachChiTiet[i].getMaDichVu(), target)) {
                 return true;
             }
         }
@@ -163,15 +185,26 @@ public class ChiTietDichVuDAO {
                 : c.getDonGia().multiply(BigDecimal.valueOf(c.getSoLuong()));
     }
 
+    private static void chuanHoa(ChiTietDichVu c) {
+        c.setMaDatPhong(c.getMaDatPhong().trim());
+        c.setMaDichVu(c.getMaDichVu().trim());
+    }
+
     private static boolean hopLe(ChiTietDichVu c) {
-        return c != null && !rong(c.getMaDatPhong()) && !rong(c.getMaDichVu()) && c.getSoLuong() > 0
-                && c.getDonGia() != null && c.getDonGia().signum() >= 0;
+        if (c == null || rong(c.getMaDatPhong()) || rong(c.getMaDichVu()) || c.getSoLuong() <= 0
+                || c.getDonGia() == null || c.getDonGia().signum() < 0) {
+            return false;
+        }
+        return c.getNgayDatDichVu() == null || c.getNgayNhan() == null
+                || !c.getNgayNhan().isBefore(c.getNgayDatDichVu());
     }
 
     private static boolean cungKhoa(ChiTietDichVu c, String dp, String dv) {
-        return c != null && !rong(dp) && !rong(dv)
-                && dp.trim().equalsIgnoreCase(c.getMaDatPhong())
-                && dv.trim().equalsIgnoreCase(c.getMaDichVu());
+        return c != null && cungMa(c.getMaDatPhong(), dp) && cungMa(c.getMaDichVu(), dv);
+    }
+
+    private static boolean cungMa(String a, String b) {
+        return !rong(a) && !rong(b) && a.trim().equalsIgnoreCase(b.trim());
     }
 
     private static boolean rong(String s) {
